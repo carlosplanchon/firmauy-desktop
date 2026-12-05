@@ -60,25 +60,30 @@
   <screenshots>
     <screenshot type="default">
       <caption>Verificar un documento firmado</caption>
-      <image>https://raw.githubusercontent.com/carlosplanchon/firmauy-desktop/v0.1.0/docs/screenshots/verificar.png</image>
+      <image>https://raw.githubusercontent.com/carlosplanchon/firmauy-desktop/v0.1.1/docs/screenshots/verificar.png</image>
     </screenshot>
     <screenshot>
       <caption>Firmar uno o varios documentos</caption>
-      <image>https://raw.githubusercontent.com/carlosplanchon/firmauy-desktop/v0.1.0/docs/screenshots/firmar.png</image>
+      <image>https://raw.githubusercontent.com/carlosplanchon/firmauy-desktop/v0.1.1/docs/screenshots/firmar.png</image>
     </screenshot>
     <screenshot>
       <caption>Leer los datos de la cédula, sin PIN</caption>
-      <image>https://raw.githubusercontent.com/carlosplanchon/firmauy-desktop/v0.1.0/docs/screenshots/mi-cedula.png</image>
+      <image>https://raw.githubusercontent.com/carlosplanchon/firmauy-desktop/v0.1.1/docs/screenshots/mi-cedula.png</image>
     </screenshot>
     <screenshot>
       <caption>Diagnóstico del lector y la tarjeta</caption>
-      <image>https://raw.githubusercontent.com/carlosplanchon/firmauy-desktop/v0.1.0/docs/screenshots/diagnostico.png</image>
+      <image>https://raw.githubusercontent.com/carlosplanchon/firmauy-desktop/v0.1.1/docs/screenshots/diagnostico.png</image>
     </screenshot>
   </screenshots>
 
   <content_rating type="oars-1.1"/>
 
   <releases>
+    <release version="0.1.1" type="development" date="2026-12-05">
+      <description>
+        <p>Corrige fallas de seguridad publicadas en Pillow y aiohttp, dos bibliotecas que vienen dentro del programa.</p>
+      </description>
+    </release>
     <release version="0.1.0" type="development" date="2026-11-21">
       <description>
         <p>Primera versión. Firmar, verificar, leer la cédula y diagnosticar el entorno.</p>

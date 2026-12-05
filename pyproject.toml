@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "firmauy-desktop"
-version = "0.1.0"
+version = "0.1.1"
 description = "Desktop app to sign and verify documents with the Uruguayan eID (cédula), built on firmauy."
 readme = "README.md"
 requires-python = ">=3.11"

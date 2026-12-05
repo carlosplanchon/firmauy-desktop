@@ -187,7 +187,7 @@ app = BUNDLE(
     bundle_identifier="com.firmauy.firmauydesktop",
     info_plist={
         "CFBundleDisplayName": "FirmaUY Desktop",
-        "CFBundleShortVersionString": "0.1.0",
+        "CFBundleShortVersionString": "0.1.1",
         # Retina: without it macOS runs the app through the 2x upscaler and every label is soft.
         "NSHighResolutionCapable": True,
         # The app talks to a card reader over PC/SC, never to a camera, a microphone or a disk it

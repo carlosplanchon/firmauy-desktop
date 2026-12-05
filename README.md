@@ -211,7 +211,7 @@ installer:
 
 ```powershell
 packaging\windows\make_release.ps1 -Bundle dist\firmauy-desktop -Out release
-# release\firmauy-desktop-0.1.0-windows-x86_64.zip and ...-setup.exe, each with its .sha256
+# release\firmauy-desktop-0.1.1-windows-x86_64.zip and ...-setup.exe, each with its .sha256
 ```
 
 ## Download it
@@ -228,16 +228,16 @@ file with a `.sha256` beside it:
 Two checks before you run it, and they answer different questions:
 
 ```bash
-sha256sum -c firmauy-desktop-0.1.0-linux-x86_64.tar.gz.sha256
+sha256sum -c firmauy-desktop-0.1.1-linux-x86_64.tar.gz.sha256
 ```
 
 says the download did not get mangled on the way, and nothing about who made it. Whoever could
 replace the archive could replace the checksum sitting next to it. On Windows, compare
-`(Get-FileHash firmauy-desktop-0.1.0-windows-x86_64-setup.exe).Hash` with the first word of its
+`(Get-FileHash firmauy-desktop-0.1.1-windows-x86_64-setup.exe).Hash` with the first word of its
 `.sha256`, case aside.
 
 ```bash
-gh attestation verify firmauy-desktop-0.1.0-linux-x86_64.tar.gz \
+gh attestation verify firmauy-desktop-0.1.1-linux-x86_64.tar.gz \
     -R carlosplanchon/firmauy-desktop
 ```
 
@@ -252,8 +252,8 @@ week. They are for looking at a change, not for using the program.
 ## Install it on Linux
 
 ```bash
-tar -xzf firmauy-desktop-0.1.0-linux-x86_64.tar.gz
-cd firmauy-desktop-0.1.0-linux-x86_64
+tar -xzf firmauy-desktop-0.1.1-linux-x86_64.tar.gz
+cd firmauy-desktop-0.1.1-linux-x86_64
 ./firmauy-desktop/firmauy-desktop           # works as it is
 ```
 
@@ -276,13 +276,13 @@ that are not supported, and the floor cannot go much lower anyway, since PySide6
 
 ## Install it on Windows
 
-Run `firmauy-desktop-0.1.0-windows-x86_64-setup.exe`. By default it installs for your account
+Run `firmauy-desktop-0.1.1-windows-x86_64-setup.exe`. By default it installs for your account
 only, into `%LOCALAPPDATA%\Programs\FirmaUY Desktop`, with no administrator rights, and adds a
 Start menu entry. Installing for every account on the machine is offered on its first page, and
 goes to Program Files. For an unattended install, `/VERYSILENT` works as with any Inno Setup
 installer.
 
-Or unzip `firmauy-desktop-0.1.0-windows-x86_64.zip` anywhere and run
+Or unzip `firmauy-desktop-0.1.1-windows-x86_64.zip` anywhere and run
 `firmauy-desktop\firmauy-desktop.exe`, which writes nothing outside your settings.
 
 The builds are not signed with a code-signing certificate yet, so SmartScreen will say it
