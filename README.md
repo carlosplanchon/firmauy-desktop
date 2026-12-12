@@ -16,7 +16,7 @@ to the terminal. This repository is the part a person can use without one.
 [![CI](https://github.com/carlosplanchon/firmauy-desktop/actions/workflows/ci.yml/badge.svg)](https://github.com/carlosplanchon/firmauy-desktop/actions/workflows/ci.yml)
 [![Python versions](https://img.shields.io/badge/python-3.11%20%7C%203.12%20%7C%203.13%20%7C%203.14-blue.svg)](https://github.com/carlosplanchon/firmauy-desktop)
 [![License: Apache 2.0](https://img.shields.io/badge/License-Apache_2.0-blue.svg)](https://opensource.org/licenses/Apache-2.0)
-[![DeepWiki](https://deepwiki.com/badge.svg)](https://deepwiki.com/carlosplanchon/firmauy-desktop)
+[![DeepWiki](https://img.shields.io/badge/Ask-DeepWiki-0394de.svg?labelColor=1e1b1b)](https://deepwiki.com/carlosplanchon/firmauy-desktop)
 
 > **Status: alpha.** The screens work on Linux and Windows. Signing defaults to the direct
 > PC/SC backend (no OpenSC or middleware needed, just a reader, and `pcscd` on Linux), and
