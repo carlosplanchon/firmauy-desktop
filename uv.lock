@@ -554,7 +554,7 @@ wheels = [
 
 [[package]]
 name = "firmauy"
-version = "1.21.1"
+version = "1.22.0"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "asn1crypto" },
@@ -570,9 +570,9 @@ dependencies = [
     { name = "typer" },
     { name = "urllib3" },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/58/92/768cbd83483de785f0baa58e5219ed6dc3ad44e968ff0eec2e37256ad2f3/firmauy-1.21.1.tar.gz", hash = "sha256:b9f78e93ae6f98be0a3d213c9dc362fe8f94bb7bfe9eadb950775212bf292f0e", size = 495236, upload-time = "2026-10-09T03:38:27.695Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/8a/f7/4b5893504bb6ae451f6aab675877ca7cad08e85aa00619e6d7693102e54f/firmauy-1.22.0.tar.gz", hash = "sha256:7fc86e73d324fc4f95a924c3b9e70441b85791d243626af6533c79e64cd0e80c", size = 524118, upload-time = "2026-12-08T08:03:51.498Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/c4/ed/44b01c6a05529c5c5c9645b9b26daa4a135469fbc23a4289b05c20f692ff/firmauy-1.21.1-py3-none-any.whl", hash = "sha256:80e8b08647a23be85b708b0a7d0a92af526f257bba3dcfbe1889878510f7ef0e", size = 171143, upload-time = "2026-10-09T03:38:26.358Z" },
+    { url = "https://files.pythonhosted.org/packages/63/39/30d1a7b94b63ed70e697ea5f90dd742632d4d199d7e65d431f824e228fba/firmauy-1.22.0-py3-none-any.whl", hash = "sha256:9a970077c13a346b28c566007e4852fdbea1b57ba81ccc23fcf714d5b1976bb2", size = 171835, upload-time = "2026-12-08T08:03:50.383Z" },
 ]
 
 [[package]]
