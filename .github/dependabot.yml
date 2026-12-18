@@ -1,4 +1,6 @@
 # Dependabot configuration for FirmaUY Desktop.
+# New releases wait a week first, since a compromised release is usually caught
+# within days. Security updates do not wait.
 # https://docs.github.com/code-security/dependabot/dependabot-version-updates
 #
 # This matters more here than it does for the library this app is built on, and the reason is
@@ -16,6 +18,8 @@ updates:
     directory: "/"
     schedule:
       interval: "monthly"
+    cooldown:
+      default-days: 7
     open-pull-requests-limit: 5
     groups:
       # One PR for all minor and patch bumps, to cut noise and CI runs. Major bumps still arrive
@@ -40,6 +44,8 @@ updates:
     directory: "/"
     schedule:
       interval: "monthly"
+    cooldown:
+      default-days: 7
     groups:
       github-actions:
         patterns:

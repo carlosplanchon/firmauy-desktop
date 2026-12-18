@@ -34,6 +34,8 @@ jobs:
       version: ${{ steps.version.outputs.version }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          persist-credentials: false
 
       # The interpreter is not a build tool here, it is part of the product: PyInstaller freezes it
       # into the bundle. Left unsaid, the version people run is whichever one uv felt like
@@ -41,7 +43,9 @@ jobs:
       - name: Install uv
         uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951  # v10.4.2
         with:
-          enable-cache: true
+          # No uv cache in a release: a cache restored here could have been written by another run,
+          # and whatever it held would end up in the bundle.
+          enable-cache: false
           python-version: "3.14"
 
       - name: Install system libraries
@@ -152,11 +156,14 @@ jobs:
       contents: read
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          persist-credentials: false
 
       - name: Install uv
         uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951  # v10.4.2
         with:
-          enable-cache: true
+          # No uv cache here either, as in the Linux build.
+          enable-cache: false
           python-version: "3.14"
 
       - name: Install dependencies
@@ -289,6 +296,9 @@ jobs:
           # checkout on purpose: v0.1.0's first run built, checked and attested everything and
           # then stopped here on "not a git repository".
           GH_REPO: ${{ github.repository }}
+          # The version reaches the script as a variable rather than pasted into its text, so
+          # the shell only ever reads it as a value.
+          VERSION: ${{ needs.build.outputs.version }}
         run: |
           # --verify-tag because gh will otherwise create a tag from the default branch when
           # handed one that does not exist, and this workflow publishes tags rather than making
@@ -299,7 +309,7 @@ jobs:
             --verify-tag \
             --prerelease \
             --latest=false \
-            --title "FirmaUY Desktop ${{ needs.build.outputs.version }}" \
+            --title "FirmaUY Desktop ${VERSION}" \
             --notes "Linux x86_64, glibc 2.35 y superiores. Descomprimí y corré, o usá el install.sh que viene adentro.
 
           Windows 10 y 11 de 64 bits: el instalador (-setup.exe), o el .zip para correrlo sin instalar. Todavía no está firmado con un certificado de código, así que Windows puede avisar que protegió tu equipo: Más información, y después Ejecutar de todas formas. Con Smart App Control (Control inteligente de aplicaciones) activado esa opción no aparece: Windows lo bloquea y no deja hacer una excepción para un programa puntual, así que hasta que esté firmado no corre ahí.
