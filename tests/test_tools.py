@@ -340,6 +340,47 @@ def test_the_pypi_page_stands_on_its_own():
     assert "Status: alpha" in text
 
 
+def test_the_pypi_page_shows_this_versions_images():
+    """Another place the version is written. PyPI keeps each version's description as it was
+    uploaded, and its images are fetched from the tag in their URLs, as the AppStream ones are:
+    pointed at the branch, an old version's page would show whatever the screens look like now,
+    and pointed at a tag nobody bumped, a 0.2.0 would show 0.1.0's.
+
+    The images are the README's own, the logo and every screenshot, and the badges are its badges:
+    the page repeats the top of the README with absolute URLs, and a copy drifts unless something
+    compares it. Being the README's images also makes each one a file in this tree, which
+    test_every_local_link_and_image_in_the_docs_resolves already holds the README to.
+    """
+    import re
+    import tomllib
+
+    from firmauy_desktop.dialogs import REPO
+
+    project = tomllib.loads((_repo() / "pyproject.toml").read_text(encoding="utf-8"))["project"]
+    page = (_repo() / project["readme"]).read_text(encoding="utf-8")
+    readme = (_repo() / "README.md").read_text(encoding="utf-8")
+
+    def images(text: str) -> list[str]:
+        return (re.findall(r"!\[[^\]]*\]\(([^)\s]+)\)", text)
+                + re.findall(r'<img[^>]+src="([^"]+)"', text))
+
+    def badges(text: str) -> list[str]:
+        return re.findall(r"^\[!\[.*$", text, re.MULTILINE)
+
+    raw = REPO.replace("https://github.com/", "https://raw.githubusercontent.com/") + "/"
+    base = raw + f"v{project['version']}/"
+    ours = [url for url in images(page) if url.startswith(raw)]
+    elsewhere = [url for url in ours if not url.startswith(base)]
+    assert elsewhere == [], f"imágenes de PyPI que no son de v{project['version']}: {elsewhere}"
+
+    local = sorted(url for url in images(readme) if not url.startswith("https://"))
+    assert local, "el README no muestra ninguna imagen del repositorio"
+    assert sorted(url.removeprefix(base) for url in ours) == local, \
+        "la página de PyPI no muestra las mismas imágenes que el README"
+
+    assert badges(page) == badges(readme), "los badges de PyPI no son los del README"
+
+
 def test_the_badges_point_at_this_repository():
     """The badge block was copied from firmauy's README, and the copy that still says `firmauy`
     renders perfectly while reporting another project's build. Nothing about a wrong badge looks
