@@ -3,7 +3,9 @@ name: Release
 # Tags only. The everyday CI builds the same bundle on every push and throws it away after a week,
 # which is right for finding out whether the build still works and wrong as a place to get the
 # program from. This is the other thing: it runs once per version, publishes an archive that stays,
-# and signs a statement about where that archive came from.
+# and signs a statement about where that archive came from. It also puts the same version on PyPI,
+# which is not where anybody should get it from, but is where somebody else could otherwise publish
+# something under its name.
 on:
   push:
     tags: ["v*"]
@@ -14,10 +16,10 @@ on:
 env:
   UV_LOCKED: "1"
 
-# Nothing at the top, and the two jobs below ask only for what each one needs. That is the whole
-# reason they are two jobs: everything that runs project code, third-party build steps and the
-# install scripts of dependencies does so with no authority to publish anything, and the job that
-# holds that authority runs none of it.
+# Nothing at the top, and the jobs below ask only for what each one needs. That is the whole reason
+# building and publishing are separate jobs: everything that runs project code, third-party build
+# steps and the install scripts of dependencies does so with no authority to publish anything, and
+# the jobs that hold that authority run none of it.
 permissions: {}
 
 jobs:
@@ -235,6 +237,67 @@ jobs:
           compression-level: 0
           if-no-files-found: error
 
+  wheel:
+    name: build and check the package for PyPI
+    # The same image as the bundle, so the wheel is started on the system the archive is checked on.
+    # Nothing in the wheel is compiled, but pyscard is, when it gets installed below.
+    runs-on: ubuntu-22.04
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Install uv
+        uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951  # v10.4.2
+        with:
+          # No uv cache here either: what goes to PyPI is built from scratch, as the bundles are.
+          enable-cache: false
+          # The same Python the bundles freeze. Ubuntu 22.04's own is 3.10, below requires-python.
+          python-version: "3.14"
+
+      # The first four are for Qt, even offscreen. The rest are for pyscard, which publishes no
+      # wheel for Linux and is compiled when the wheel is installed below, as it will be on
+      # somebody's machine.
+      - name: Install system libraries
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            libegl1 libgl1 libxkbcommon0 libdbus-1-3 \
+            build-essential swig libpcsclite-dev
+
+      # The sdist first, then the wheel built from it, both into dist/: what PyPI will carry.
+      - name: Build the sdist and the wheel
+        run: uv build
+
+      # Installed the way the README tells people to, into an environment of its own. A wheel
+      # carries the ranges in pyproject.toml and not uv.lock, so this is the one place the newest
+      # versions those ranges allow are put together before anybody else gets them. Then the
+      # everyday smoke check: the window comes up and is still up when the timeout fires (124).
+      - name: Install it the way the README says, and start it
+        env:
+          QT_QPA_PLATFORM: offscreen
+        run: |
+          export UV_TOOL_DIR="$RUNNER_TEMP/tools" UV_TOOL_BIN_DIR="$RUNNER_TEMP/tools-bin"
+          uv tool install --python 3.14 dist/*.whl
+          set +e
+          timeout 20 "$UV_TOOL_BIN_DIR/firmauy-desktop"
+          rc=$?
+          set -e
+          if [ "$rc" -ne 124 ]; then
+            echo "::error::the installed wheel exited with $rc instead of staying up (124 = still running)"
+            exit 1
+          fi
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9  # v7.0.2
+        with:
+          name: pypi
+          path: |
+            dist/*.tar.gz
+            dist/*.whl
+          if-no-files-found: error
+
   publish:
     name: attest and publish
     needs: [build, build-windows]
@@ -325,3 +388,28 @@ jobs:
             release/*.zip.sha256 \
             release/*-setup.exe \
             release/*-setup.exe.sha256
+
+  pypi:
+    name: publish to PyPI
+    # After the bundles as well as the wheel: a version reaches PyPI only once everything that
+    # ships under it has passed. Not after the GitHub release, though. The two publish
+    # independently, and one of them failing should not hold the other back.
+    needs: [build, build-windows, wheel]
+    runs-on: ubuntu-22.04
+    # PyPI's trusted publisher names this file and this environment, so an upload from anywhere
+    # else is refused.
+    environment: pypi
+    permissions:
+      id-token: write   # traded with PyPI for an upload token that lasts minutes; no token is stored
+    # No checkout, as in the job above: this one only receives the files the wheel job checked.
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333  # v8.0.2
+        with:
+          name: pypi
+          path: dist
+
+      # Before the upload the action also signs one PEP 740 attestation per file with this
+      # workflow's identity. PyPI checks each against the trusted publisher, and then shows the
+      # repository and the workflow every file came from.
+      - name: Publish to PyPI
+        uses: pypa/gh-action-pypi-publish@7245906fb61fa33a13554f9d5fb856fe61758086  # v1.14.3

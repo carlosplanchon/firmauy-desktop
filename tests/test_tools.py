@@ -318,13 +318,32 @@ def test_the_readme_shows_the_logo_that_ships():
     assert alt and "AGESIC" in alt.group(1)
 
 
+def test_the_pypi_page_stands_on_its_own():
+    """PyPI renders the description on a page of its own, where a link relative to this repository
+    leads nowhere. That is why it is not the README, whose images and links are all relative, and
+    test_every_local_link_and_image_in_the_docs_resolves holds them to it. And whoever reads that
+    page is about to install the one way of getting the app whose dependencies are not the locked
+    set, so it sends them to the Releases page, and says alpha as the README does."""
+    import re
+    import tomllib
+
+    project = tomllib.loads((_repo() / "pyproject.toml").read_text(encoding="utf-8"))["project"]
+    assert project["readme"] != "README.md", "PyPI mostraría el README, con sus links relativos"
+    text = (_repo() / project["readme"]).read_text(encoding="utf-8")
+
+    targets = re.findall(r"!?\[[^\]]*\]\(([^)]+)\)", text)
+    targets += re.findall(r'<img[^>]+src="([^"]+)"', text)
+    relative = [t for t in targets if not t.startswith("https://")]
+    assert relative == [], f"links que en PyPI no llevan a ningún lado: {relative}"
+
+    assert "https://github.com/carlosplanchon/firmauy-desktop/releases" in text
+    assert "Status: alpha" in text
+
+
 def test_the_badges_point_at_this_repository():
     """The badge block was copied from firmauy's README, and the copy that still says `firmauy`
     renders perfectly while reporting another project's build. Nothing about a wrong badge looks
     wrong, which is why it is asserted rather than read.
-
-    The version badge is static on purpose. firmauy's reads pypi.org, and this is not published
-    there, so the same URL would render "not found" forever.
     """
     import re
 
@@ -339,8 +358,6 @@ def test_the_badges_point_at_this_repository():
             # mutation this exists to catch, since no badge URL ends at the repo name.
             assert not re.search(r"/carlosplanchon/firmauy(?!-desktop)", url), (
                 f"a badge still names firmauy: {url}")
-            assert not url.startswith("https://img.shields.io/pypi/"), (
-                "this repository publishes no package, so a pypi badge cannot resolve")
 
     # The CI badge has to name a workflow that is really there, or it renders as "no status".
     workflow = re.search(r"/actions/workflows/([\w.-]+)/badge\.svg", text)
@@ -839,22 +856,24 @@ def _release_jobs() -> dict:
 
 
 def test_the_job_that_can_publish_runs_nothing_it_did_not_receive():
-    """Least privilege, and the reason the release is two jobs rather than one.
+    """Least privilege, and the reason the release builds in some jobs and publishes in others.
 
     Publishing needs authority to speak for the repository: an OIDC token to sign the attestation
     against, and write access to create the release. Everything that builds needs none of it, and
     building is where somebody else's code runs, between the dependency tree, their install scripts
     and PyInstaller. Holding both at once means that code runs inside a job that could publish.
 
-    So the halves are checked apart: the one that can publish does not check out this repository,
-    does not run uv and does not run a script out of packaging/. It downloads bytes another job
-    already checked and does the two things that need the authority.
+    So the halves are checked apart: the jobs that can publish do not check out this repository,
+    do not run uv and do not run a script out of packaging/. They download bytes another job
+    already checked and do the things that need the authority. PyPI's is the narrower of the two:
+    the OIDC token it trades for an upload, which also signs its attestations, and nothing else.
     """
     jobs = _release_jobs()
-    builders = ("build", "build-windows")
-    assert set(jobs) == {*builders, "publish"}, list(jobs)
+    builders = ("build", "build-windows", "wheel")
+    publishers = ("publish", "pypi")
+    assert set(jobs) == {*builders, *publishers}, list(jobs)
 
-    publish = jobs["publish"]
+    publish, pypi = jobs["publish"], jobs["pypi"]
 
     for name in builders:
         assert "contents: read" in jobs[name], f"{name} no declara contents: read"
@@ -862,12 +881,23 @@ def test_the_job_that_can_publish_runs_nothing_it_did_not_receive():
             assert granted not in jobs[name], f"{name}, que construye, tiene {granted}"
     for granted in ("id-token: write", "attestations: write", "contents: write"):
         assert granted in publish, f"al job que publica le falta {granted}"
+    assert "id-token: write" in pypi, "al job que sube a PyPI le falta id-token: write"
+    for granted in ("attestations: write", "contents: write"):
+        assert granted not in pypi, f"el job que sube a PyPI tiene {granted}"
 
-    for runs_code in ("actions/checkout", "uv run", "uv sync", "uvx ", "packaging/"):
-        assert runs_code not in publish, f"el job que publica ejecuta {runs_code!r}"
+    for name in publishers:
+        for runs_code in ("actions/checkout", "uv run", "uv sync", "uv build", "uv tool", "uvx ",
+                          "packaging/"):
+            assert runs_code not in jobs[name], f"{name}, que publica, ejecuta {runs_code!r}"
 
     assert "needs: [build, build-windows]" in publish, \
         "publicar no espera a que los dos builds hayan pasado"
+    # PyPI waits for the bundles as well: a version goes up there only once everything that ships
+    # under it has passed. And it runs in the pypi environment, which PyPI's trusted publisher
+    # names: an upload from any other job is refused.
+    assert "needs: [build, build-windows, wheel]" in pypi, \
+        "subir a PyPI no espera a los dos bundles y al wheel"
+    assert "environment: pypi" in pypi, "la subida a PyPI no pasa por el environment pypi"
 
     # The checksum is written in one job and read in the other, and until it is read it is only a
     # file claiming to describe the archive beside it. Checked here, after the handoff and before

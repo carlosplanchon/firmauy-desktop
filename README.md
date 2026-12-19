@@ -95,7 +95,8 @@ backend, the reader, the PKCS#11 module and a timestamping authority.
   app finds its module on its own at `C:\Program Files\Thales\Classic Client\BIN\gclib.dll`.
   Classic Client also installs a 32-bit copy under `Program Files (x86)`, which this 64-bit app
   cannot load, and Diagnóstico says so if it is the one configured.
-- **Python 3.11 or newer**, only to run from source. A packaged build carries its own.
+- **Python 3.11 or newer**, only to run from source or to install from PyPI. A packaged build
+  carries its own.
 
 **Diagnóstico answers all of this from inside the app**, so a card that does not show up is a
 screen to open rather than something to guess at: it reports firmauy's version, whether `pcscd`
@@ -174,7 +175,9 @@ worker asks the UI thread to open the dialog, and hands the PIN back.
 
 `firmauy` stays the CLI and library that publishes wheels to PyPI. This repo is the end-user
 product: it depends on `firmauy` and owns its own packaging and release pipeline, so a version of
-the library and a version of the application never have to be the same thing.
+the library and a version of the application never have to be the same thing. The app is on PyPI
+too, as `firmauy-desktop`, but as a second channel: see
+[Install it from PyPI](#install-it-from-pypi).
 
 What that pipeline builds today is Linux x86_64, on Ubuntu 22.04, and Windows x64, on Windows
 Server 2022. macOS needs a build of its own, since PyInstaller does not cross-compile. The code
@@ -297,6 +300,29 @@ signed build, and there is no signed build yet.
 Installing over an existing copy replaces it rather than merging into it. Uninstalling, from
 Configuración or the Start menu, leaves your settings (`HKCU\Software\firmauy`) and the activity
 record (`%LOCALAPPDATA%\firmauy`) alone.
+
+## Install it from PyPI
+
+The archives above are the way to get the app. It is on PyPI as well, under the same name, for
+people who already use Python, and above all so that nobody else can publish something under that
+name: a `pip install firmauy-desktop` that ran somebody else's code would run it with your cédula
+in the reader.
+
+```bash
+uv tool install firmauy-desktop
+firmauy-desktop
+```
+
+It is the same program, with different dependencies around it. A wheel carries the ranges in
+`pyproject.toml`, not `uv.lock`, so the install picks the newest versions those ranges allow on the
+day, rather than the set the archives were built and tested with. The release installs the wheel
+this way and starts it before every upload, which is the only time that combination is tried.
+
+On Linux it also needs more than the archive does. pyscard, which firmauy uses to reach the card,
+publishes wheels for macOS and Windows only, so it is compiled during the install, and that takes
+a C compiler, swig and the PC/SC headers (`build-essential swig libpcsclite-dev` on Debian and
+Ubuntu). There is no menu entry either, which is what `install.sh` adds for the archive. macOS and
+Linux on ARM are not tested at all.
 
 ## Contributing & security
 

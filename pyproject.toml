@@ -6,9 +6,29 @@ build-backend = "setuptools.build_meta"
 name = "firmauy-desktop"
 version = "0.1.2"
 description = "Desktop app to sign and verify documents with the Uruguayan eID (cédula), built on firmauy."
-readme = "README.md"
+# Not the README. PyPI renders this on a page of its own, where the README's images and links, all
+# relative to this repository, would lead nowhere; and whoever reads it there is about to install the
+# one way of getting the app whose dependencies are not the locked set, so it says that first.
+readme = "packaging/pypi/README.md"
 requires-python = ">=3.11"
 license = "Apache-2.0"
+authors = [{ name = "Carlos A. Planchón", email = "carlosplanchon@cognitialabs.com" }]
+keywords = ["uruguay", "cedula", "signature", "electronic", "pdf", "xades", "pades", "desktop", "qt"]
+classifiers = [
+    "Development Status :: 3 - Alpha",
+    "Environment :: X11 Applications :: Qt",
+    "Environment :: Win32 (MS Windows)",
+    "Intended Audience :: End Users/Desktop",
+    "Natural Language :: Spanish",
+    "Operating System :: POSIX :: Linux",
+    "Operating System :: Microsoft :: Windows",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Programming Language :: Python :: 3.14",
+    "Topic :: Security :: Cryptography",
+]
 dependencies = [
     # 1.21.0 is the floor, and it is what makes a Windows build a signing application at all. Below
     # it every signature failed on Windows at the moment the file was written, after the PIN had
@@ -130,8 +150,15 @@ dependencies = [
     "PySide6-Essentials>=6.7",
 ]
 
-[project.scripts]
+# gui-scripts rather than scripts: on Windows the command an installer writes from this table runs
+# without a console, as the bundle does (console=False in the spec), so starting it does not open a
+# terminal window beside the app. Everywhere else the two tables are the same.
+[project.gui-scripts]
 firmauy-desktop = "firmauy_desktop.app:main"
+
+[project.urls]
+Repository = "https://github.com/carlosplanchon/firmauy-desktop"
+Releases = "https://github.com/carlosplanchon/firmauy-desktop/releases"
 
 [tool.setuptools.packages.find]
 where = ["src"]
