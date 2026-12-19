@@ -60,25 +60,30 @@
   <screenshots>
     <screenshot type="default">
       <caption>Verificar un documento firmado</caption>
-      <image>https://raw.githubusercontent.com/carlosplanchon/firmauy-desktop/v0.1.1/docs/screenshots/verificar.png</image>
+      <image>https://raw.githubusercontent.com/carlosplanchon/firmauy-desktop/v0.1.2/docs/screenshots/verificar.png</image>
     </screenshot>
     <screenshot>
       <caption>Firmar uno o varios documentos</caption>
-      <image>https://raw.githubusercontent.com/carlosplanchon/firmauy-desktop/v0.1.1/docs/screenshots/firmar.png</image>
+      <image>https://raw.githubusercontent.com/carlosplanchon/firmauy-desktop/v0.1.2/docs/screenshots/firmar.png</image>
     </screenshot>
     <screenshot>
       <caption>Leer los datos de la cédula, sin PIN</caption>
-      <image>https://raw.githubusercontent.com/carlosplanchon/firmauy-desktop/v0.1.1/docs/screenshots/mi-cedula.png</image>
+      <image>https://raw.githubusercontent.com/carlosplanchon/firmauy-desktop/v0.1.2/docs/screenshots/mi-cedula.png</image>
     </screenshot>
     <screenshot>
       <caption>Diagnóstico del lector y la tarjeta</caption>
-      <image>https://raw.githubusercontent.com/carlosplanchon/firmauy-desktop/v0.1.1/docs/screenshots/diagnostico.png</image>
+      <image>https://raw.githubusercontent.com/carlosplanchon/firmauy-desktop/v0.1.2/docs/screenshots/diagnostico.png</image>
     </screenshot>
   </screenshots>
 
   <content_rating type="oars-1.1"/>
 
   <releases>
+    <release version="0.1.2" type="development" date="2026-12-19">
+      <description>
+        <p>Lee los datos, la foto y el certificado de la cédula también con algunos lectores con los que antes fallaba, y si un lector no termina nunca de responder, da un error en lugar de quedarse esperando. Actualiza firmauy a la 1.22.0 y PySide6 a la 6.12.1, que vienen dentro del programa.</p>
+      </description>
+    </release>
     <release version="0.1.1" type="development" date="2026-12-05">
       <description>
         <p>Corrige fallas de seguridad publicadas en Pillow y aiohttp, dos bibliotecas que vienen dentro del programa.</p>
