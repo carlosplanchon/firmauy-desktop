@@ -1,7 +1,7 @@
 # FirmaUY Desktop
 
 <p align="center">
-  <img src="https://raw.githubusercontent.com/carlosplanchon/firmauy-desktop/v0.1.2/src/firmauy_desktop/assets/logo.png" width="360"
+  <img src="https://raw.githubusercontent.com/carlosplanchon/firmauy-desktop/v0.1.3/src/firmauy_desktop/assets/logo.png" width="360"
        alt="FirmaUY Desktop. An independent open-source project, not affiliated with AGESIC.">
 </p>
 
@@ -29,8 +29,8 @@ every check explained in plain Spanish. The signing and the verifying are
 
 |  |  |
 | --- | --- |
-| ![Verificar](https://raw.githubusercontent.com/carlosplanchon/firmauy-desktop/v0.1.2/docs/screenshots/verificar.png) | ![Diagnóstico](https://raw.githubusercontent.com/carlosplanchon/firmauy-desktop/v0.1.2/docs/screenshots/diagnostico.png) |
-| ![Mi cédula](https://raw.githubusercontent.com/carlosplanchon/firmauy-desktop/v0.1.2/docs/screenshots/mi-cedula.png) | ![Firmar](https://raw.githubusercontent.com/carlosplanchon/firmauy-desktop/v0.1.2/docs/screenshots/firmar.png) |
+| ![Verificar](https://raw.githubusercontent.com/carlosplanchon/firmauy-desktop/v0.1.3/docs/screenshots/verificar.png) | ![Diagnóstico](https://raw.githubusercontent.com/carlosplanchon/firmauy-desktop/v0.1.3/docs/screenshots/diagnostico.png) |
+| ![Mi cédula](https://raw.githubusercontent.com/carlosplanchon/firmauy-desktop/v0.1.3/docs/screenshots/mi-cedula.png) | ![Firmar](https://raw.githubusercontent.com/carlosplanchon/firmauy-desktop/v0.1.3/docs/screenshots/firmar.png) |
 
 Every value in those images is synthetic, and the cardholder photo is a flat rectangle: no real
 name, number or face.

@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "firmauy-desktop"
-version = "0.1.2"
+version = "0.1.3"
 description = "Desktop app to sign and verify documents with the Uruguayan eID (cédula), built on firmauy."
 # Not the README. PyPI renders this on a page of its own, where the README's images and links, all
 # relative to this repository, would lead nowhere; and whoever reads it there is about to install the
@@ -43,7 +43,7 @@ dependencies = [
     # told them apart by whether its prompt had run, which the direct path gets wrong when it
     # counts the tries again after the prompt and finds one left. 1.20.0 raises PinFormatError
     # and PinLastTryError instead. Its cédula check also stopped reading digits from other
-    # scripts, and its urllib3 floor is the 2.8.0 this file asks for below.
+    # scripts, and its urllib3 floor is 2.8.0, one patch below the one this file asks for.
     #
     # 1.19.0 before it, about what the app can say when a timestamp does not come back. Below it
     # every TSA failure arrived as pyHanko's TimestampRequestError, an OSError from outside
@@ -126,11 +126,16 @@ dependencies = [
     # (GHSA-gh4c-6fx4-qh6g). Both live in the streaming read firmauy uses so it can count bytes,
     # below the point where its limit counts anything. A third, GHSA-8988-9cw3-xx77, let a
     # destination's TLS settings override an HTTPS proxy's, and firmauy honours the proxy the
-    # environment names. firmauy asks for the same from 1.20.0, the floor above, and up to 1.19.0
-    # only for >=2.6, when nothing but uv.lock kept 2.8.0. Stated here as well, like certifi, so
-    # the reason sits where the version is chosen and does not hang on a line in someone else's
-    # pyproject.
-    "urllib3>=2.8.0",
+    # environment names. 2.8.1 fixed four more, published by urllib3 on 2026-12-15 before GitHub's
+    # advisory database listed any of them, so no alert came: a negative chunk size
+    # (GHSA-3964-798m-7ccq) and a multi-member gzip body that repeats data until memory runs out
+    # (GHSA-8qhf-47q9-4g2j), both in that same streaming read, chunked Brotli streaming that can
+    # loop forever (GHSA-c576-wqhc-7pm8), and proxy headers disclosed through a tunnel on a
+    # redirect (GHSA-rhw4-jf8v-p749). firmauy asks for 2.8.0 from 1.20.0, and only for >=2.6 up to
+    # 1.19.0, so 2.8.1 comes from this line and uv.lock alone. Stated here as well, like certifi,
+    # so the reason sits where the version is chosen and does not hang on a line in someone
+    # else's pyproject.
+    "urllib3>=2.8.1",
     # The Essentials wheel, not the PySide6 metapackage. That one is an empty shell depending on
     # every wheel Qt publishes, and 6.12 split QtWebEngine and QtPdf out of Addons into wheels of
     # their own and added both to it, so the line that used to fetch the toolkit started fetching
