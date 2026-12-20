@@ -3,4 +3,4 @@
 
 """FirmaUY Desktop: a Qt GUI for the Uruguayan eID (cédula), built on firmauy."""
 
-__version__ = "0.1.3"
+__version__ = "0.1.4"

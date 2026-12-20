@@ -60,25 +60,30 @@
   <screenshots>
     <screenshot type="default">
       <caption>Verificar un documento firmado</caption>
-      <image>https://raw.githubusercontent.com/carlosplanchon/firmauy-desktop/v0.1.3/docs/screenshots/verificar.png</image>
+      <image>https://raw.githubusercontent.com/carlosplanchon/firmauy-desktop/v0.1.4/docs/screenshots/verificar.png</image>
     </screenshot>
     <screenshot>
       <caption>Firmar uno o varios documentos</caption>
-      <image>https://raw.githubusercontent.com/carlosplanchon/firmauy-desktop/v0.1.3/docs/screenshots/firmar.png</image>
+      <image>https://raw.githubusercontent.com/carlosplanchon/firmauy-desktop/v0.1.4/docs/screenshots/firmar.png</image>
     </screenshot>
     <screenshot>
       <caption>Leer los datos de la cédula, sin PIN</caption>
-      <image>https://raw.githubusercontent.com/carlosplanchon/firmauy-desktop/v0.1.3/docs/screenshots/mi-cedula.png</image>
+      <image>https://raw.githubusercontent.com/carlosplanchon/firmauy-desktop/v0.1.4/docs/screenshots/mi-cedula.png</image>
     </screenshot>
     <screenshot>
       <caption>Diagnóstico del lector y la tarjeta</caption>
-      <image>https://raw.githubusercontent.com/carlosplanchon/firmauy-desktop/v0.1.3/docs/screenshots/diagnostico.png</image>
+      <image>https://raw.githubusercontent.com/carlosplanchon/firmauy-desktop/v0.1.4/docs/screenshots/diagnostico.png</image>
     </screenshot>
   </screenshots>
 
   <content_rating type="oars-1.1"/>
 
   <releases>
+    <release version="0.1.4" type="development" date="2026-12-19">
+      <description>
+        <p>Quien instala el programa desde PyPI, con pip o uv, ahora recibe siempre las versiones de pyHanko, lxml y urllib3 con las correcciones de seguridad de la 0.1.3, aunque ya tuviera instaladas otras más viejas. Los paquetes descargados de GitHub ya las traían; en ellos solo cambia firmauy, que pasa a la 1.22.2 sin cambios en lo que hace el programa.</p>
+      </description>
+    </release>
     <release version="0.1.3" type="development" date="2026-12-19">
       <description>
         <p>Corrige fallas de seguridad publicadas en pyHanko, lxml y urllib3, bibliotecas que vienen dentro del programa. Las más serias estaban en Verificar: un PDF modificado después de firmado podía darse por intacto, y una firma hecha con un certificado revocado podía pasar por buena si traía una respuesta OCSP falsificada.</p>
