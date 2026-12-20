@@ -30,7 +30,20 @@ classifiers = [
     "Topic :: Security :: Cryptography",
 ]
 dependencies = [
-    # 1.21.0 is the floor, and it is what makes a Windows build a signing application at all. Below
+    # 1.22.2 is the floor because of what it makes an install resolve: pyHanko 0.38.2,
+    # pyhanko-certvalidator 0.33.1, lxml 6.2.0 and urllib3 2.8.1, which fix advisories their
+    # maintainers published before GitHub's database listed any of them, so no alert came. Two
+    # bear on what Verificar answers. pyHanko could report a signature as covering the whole file
+    # when it did not, so a PDF with bytes outside it could come back VALID instead of
+    # INDETERMINATE (GHSA-639c-rx63-qgmx), and with revocation checked, an OCSP response with a
+    # forged responder could pass a revoked certificate as good (GHSA-39j8-2236-p86v). uv.lock
+    # has held the fixed versions since 0.1.3, and the bundles freeze it, so this floor is for
+    # whoever installs the wheel. It also brings 1.22.0, which the bundles have shipped since
+    # 0.1.2 and this floor never asked for: it follows a `61 xx` answer to READ BINARY, which some
+    # reader stacks give and which used to fail the read of the cédula's files, and it refuses a
+    # GET RESPONSE chain past 4096 bytes instead of holding the command forever.
+    #
+    # 1.21.0 before it is what makes a Windows build a signing application at all. Below
     # it every signature failed on Windows at the moment the file was written, after the PIN had
     # been typed and the card had signed: the staging file was opened with flags Windows does not
     # have and renamed while still open, which Windows refuses. Its doctor also told a Windows user
@@ -104,15 +117,16 @@ dependencies = [
     # DetachedOriginalRequiredError (the last condition this app had to detect by matching English
     # message text), BatchSignError, sign_files' progress callback and output_path_for; 1.9.0 the
     # `sensitive` flag on a doctor check.
-    # The cap is a backstop against a 2.0 rewrite and not a compatibility guarantee: firmauy's own
+    # The cap is the minor after the one uv.lock holds, which is the one CI runs. firmauy's own
     # docs/api.md says the API is young and cites 1.7.0 renaming verify_file to verify, so it has
-    # already broken inside 1.x once and a `<2` would not have caught it. What actually pins what
-    # ships is uv.lock, which the PyInstaller build freezes from. This bound only binds someone
-    # installing from a clone without the lock. The day this is published as a wheel that stops
-    # being true, and the honest bound becomes the minor that was actually tested, `<1.22` today,
-    # raised deliberately after CI rather than left open. That number tracks the floor below, so
-    # it is written here as a rule rather than as a figure to keep in step by hand.
-    "firmauy>=1.21.0,<2",
+    # already broken inside 1.x once, and a `<2` would not have caught it. While only the bundles
+    # shipped, `<2` was enough as a backstop: they freeze uv.lock, so the range bound only someone
+    # installing from a clone without it. Since 0.1.2 the app is also a wheel on PyPI, which
+    # carries this range and not the lock, so an install takes whatever firmauy the range admits
+    # that day. A new minor comes in with the change that moves the lock to it, so CI has run on
+    # it before a wheel admits it, and the range is never left open. tests/test_tools.py holds
+    # the rule, so the figure is not one more number to keep in step by hand.
+    "firmauy>=1.22.2,<1.23",
     # Explicit, though firmauy already pulls it in through requests. It is the bundle of public
     # roots a signature timestamp is judged against when the user has not named their own, so an
     # upstream dependency dropping it would take a verification option down with it, not a
@@ -131,10 +145,10 @@ dependencies = [
     # (GHSA-3964-798m-7ccq) and a multi-member gzip body that repeats data until memory runs out
     # (GHSA-8qhf-47q9-4g2j), both in that same streaming read, chunked Brotli streaming that can
     # loop forever (GHSA-c576-wqhc-7pm8), and proxy headers disclosed through a tunnel on a
-    # redirect (GHSA-rhw4-jf8v-p749). firmauy asks for 2.8.0 from 1.20.0, and only for >=2.6 up to
-    # 1.19.0, so 2.8.1 comes from this line and uv.lock alone. Stated here as well, like certifi,
-    # so the reason sits where the version is chosen and does not hang on a line in someone
-    # else's pyproject.
+    # redirect (GHSA-rhw4-jf8v-p749). firmauy asks for 2.8.1 itself from 1.22.2, the floor above,
+    # after 2.8.0 from 1.20.0 and only >=2.6 up to 1.19.0. Stated here as well, like certifi, so
+    # the reason sits where the version is chosen and does not hang on a line in someone else's
+    # pyproject.
     "urllib3>=2.8.1",
     # The Essentials wheel, not the PySide6 metapackage. That one is an empty shell depending on
     # every wheel Qt publishes, and 6.12 split QtWebEngine and QtPdf out of Addons into wheels of

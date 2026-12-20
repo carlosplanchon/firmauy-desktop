@@ -422,6 +422,28 @@ def test_dependabot_watches_what_the_binary_freezes():
     assert 'package-ecosystem: "github-actions"' in text, "a pinned action is a dependency too"
 
 
+def test_firmauy_is_capped_at_the_minor_after_the_one_the_lock_holds():
+    """The wheel on PyPI carries the range in pyproject.toml and not the lock, so the cap is what
+    keeps an install off a firmauy minor this app has never run against. CI runs the lock, which
+    makes the minor it holds the tested one. The rule used to be a figure in a comment, `<1.22`,
+    and the lock moved to 1.22.0 under it with nothing to say so. A range left open, `<2` again,
+    is the other way to break it.
+    """
+    import re
+    import tomllib
+
+    project = tomllib.loads((_repo() / "pyproject.toml").read_text(encoding="utf-8"))["project"]
+    [spec] = [d for d in project["dependencies"] if re.match(r"firmauy\s*[<>=!~]", d)]
+    lock = tomllib.loads((_repo() / "uv.lock").read_text(encoding="utf-8"))
+    [locked] = [p["version"] for p in lock["package"] if p["name"] == "firmauy"]
+
+    cap = re.fullmatch(r"firmauy>=[\d.]+,<(\d+)\.(\d+)(?:\.0)?", spec.replace(" ", ""))
+    assert cap, f"firmauy sin techo, o con uno que no es un minor: {spec}"
+    major, minor = (int(part) for part in locked.split(".")[:2])
+    assert (int(cap[1]), int(cap[2])) == (major, minor + 1), (
+        f"el techo de {spec} no es el minor siguiente al que fija uv.lock ({locked})")
+
+
 def test_the_app_can_say_where_it_came_from():
     """Somebody running the packaged build has never seen the README. Acerca de is the only place
     in the app that can point them at the project, and it said nothing.

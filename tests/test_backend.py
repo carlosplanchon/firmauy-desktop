@@ -545,9 +545,9 @@ def test_a_report_that_says_present_is_false_is_not_a_timestamp(monkeypatch):
 
 
 def test_an_older_firmauy_costs_the_row_and_nothing_else(monkeypatch):
-    """The floor in pyproject is 1.12.0, so this is belt and braces, not the supported path. It
-    is the same bargain the `sensitive` flag on a doctor check already makes: an older core loses
-    one field instead of raising AttributeError through the whole screen.
+    """The floor in pyproject is above 1.12.0, so this is belt and braces, not the supported
+    path. It is the same bargain the `sensitive` flag on a doctor check already makes: an older
+    core loses one field instead of raising AttributeError through the whole screen.
     """
     sig = SimpleNamespace(indication="VALID", trusted=True, signer={}, issuer={},
                           checks=[SimpleNamespace(name="integrity", ok=True, detail="")])
