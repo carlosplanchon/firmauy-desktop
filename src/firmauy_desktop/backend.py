@@ -27,6 +27,7 @@ from firmauy.api import (
     BatchSignCancelled,
     BatchSignError,
     CardNotFoundError,
+    CertificateError,
     CertificateNotFoundError,
     CertificateNotValidError,
     DetachedOriginalRequiredError,
@@ -401,6 +402,14 @@ def _known(exc: BaseException) -> "str | None":
         return "No se encontró el certificado de firma en la cédula."
     if isinstance(exc, SigningKeyNotFoundError):
         return "La cédula tiene el certificado pero no la clave de firma."
+    if isinstance(exc, CertificateError):
+        # After its subclasses on purpose. firmauy raises the base class itself, on the direct
+        # path, when the certificate the card hands over cannot be read: cut short, with a
+        # malformed length, or not a certificate at all. The middleware reads it its own way.
+        # Reinserting it would not help: a read the card broke off arrives as a card error, so
+        # this one means the bytes did arrive and are wrong.
+        return ("No se pudo leer el certificado de firma de la cédula: llegó incompleto o dañado. "
+                "Probá el middleware PKCS#11 en Ajustes.")
     if isinstance(exc, TokenNotFoundError):
         return ("El middleware PKCS#11 no ve la cédula. Revisá que esté insertada, o probá el "
                 "modo directo en Ajustes.")
@@ -527,8 +536,7 @@ def _kind(exc: BaseException) -> str:
         return "card"
     if isinstance(exc, TokenNotFoundError):
         return "token"
-    if isinstance(exc, (CertificateNotValidError, CertificateNotFoundError,
-                        SigningKeyNotFoundError)):
+    if isinstance(exc, CertificateError):
         return "cert"
     if isinstance(exc, OutputExistsError):
         return "output_exists"

@@ -15,6 +15,7 @@ import pytest
 
 from firmauy.api import (
     CardNotFoundError,
+    CertificateError,
     CertificateNotFoundError,
     CertificateNotValidError,
     DetachedOriginalRequiredError,
@@ -48,8 +49,9 @@ _NEEDS_ORIGINAL = DetachedOriginalRequiredError(
     (ReaderNotFoundError("x"), "reader", "lector"),
     (CardNotFoundError("x"), "card", "cédula"),
     (CertificateNotValidError("x"), "cert", "validez"),
-    (CertificateNotFoundError("x"), "cert", "certificado de firma"),
+    (CertificateNotFoundError("x"), "cert", "No se encontró el certificado de firma"),
     (SigningKeyNotFoundError("x"), "cert", "clave de firma"),
+    (CertificateError("x"), "cert", "No se pudo leer el certificado de firma"),
     (TokenNotFoundError("x"), "token", "PKCS#11"),
     (FileNotFoundError("x"), "not_found", "No se encontró el archivo"),
     (PermissionError("x"), "other", "permiso"),
